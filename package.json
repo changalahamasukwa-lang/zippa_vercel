@@ -1,0 +1,1 @@
+{"name":"zippa-vercel","version":"1.2.0","private":true,"scripts":{"start":"node server.js"},"engines":{"node":"22.x"},"dependencies":{"express":"^4.19.2","pg":"^8.11.3"}}

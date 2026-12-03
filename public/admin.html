@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" class="gate" data-need="admin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zippa administrator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/auth.js" defer></script>
+</head>
+<body>
+<header class="top"><a class="logo" href="admin.html">zippa</a><span class="role">Administrator</span></header>
+<div id="storeNote" class="pause" hidden></div>
+<section class="dhead"><div class="wrap"><h1>Control room</h1><div id="stats" class="stats"></div></div></section>
+<main class="wrap adm">
+  <section>
+    <h2>Courier requests <span id="reqCount" class="badge" style="--c:#FF6B35"></span></h2>
+    <p class="empty">People who asked to deliver. Approve to make a code for their number.</p>
+    <div id="requests" class="orders"></div>
+    <h2 style="margin-top:28px">Password resets <span id="resetCount" class="badge" style="--c:#FF6B35"></span></h2>
+    <p class="empty">People who forgot their password. Make a one-time code and send it on WhatsApp.</p>
+    <div id="resets" class="orders"></div>
+    <h2 style="margin-top:28px">Order traffic</h2>
+    <p id="pState" class="empty"></p>
+    <form id="pauseForm" class="terms">
+      <label>Message customers see while ordering is paused<input id="pMsg" maxlength="200" value="Ordering is paused for a moment. Please try again soon."></label>
+      <div class="acts"><button type="button" id="pPause" class="btn">Pause new orders</button><button type="button" id="pResume" class="ghost">Resume orders</button></div>
+    </form>
+    <h2 style="margin-top:28px">Recent orders</h2>
+    <div id="recent" class="orders"></div>
+    <h2 style="margin-top:28px">Failed sign-up attempts</h2>
+    <p class="empty">Courier or administrator sign-ups with a wrong code.</p>
+    <div id="attempts" class="orders"></div>
+  </section>
+  <section>
+    <h2>Courier codes</h2>
+    <form id="codeForm" class="terms">
+      <label>Courier name<input id="cLabel" maxlength="60" placeholder="e.g. Peter Banda"></label>
+      <label>WhatsApp number<input id="cPhone" type="tel" placeholder="097 123 4567" required></label>
+      <label>Email (optional)<input id="cEmail" type="email" maxlength="100" placeholder="courier@example.com"></label>
+      <p class="empty">The code only works with this phone number, so it proves the courier received it.</p>
+      <button class="btn">Generate code</button>
+      <p id="cMsg" class="empty" role="status"></p>
+    </form>
+    <div id="codes" class="orders"></div>
+    <h2 style="margin-top:28px">People</h2>
+    <div id="people" class="orders"></div>
+  </section>
+</main>
+<script src="js/admin.js"></script>
+</body>
+</html>

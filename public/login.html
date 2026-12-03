@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in to Zippa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth">
+<main class="acard">
+  <a class="logo" href="login.html">zippa</a>
+  <h1>Welcome</h1>
+  <p class="empty">Sign in or create an account to order or deliver.</p>
+  <div class="tabs"><button id="tIn" class="on">Sign in</button><button id="tUp">Create account</button></div>
+  <form id="fIn" class="aform">
+    <label>Phone number<input id="iPhone" type="tel" autocomplete="tel" required></label>
+    <label>Password<input id="iPw" type="password" autocomplete="current-password" required></label>
+    <button class="btn">Sign in</button>
+    <button type="button" id="forgotBtn" class="link">Forgot password?</button>
+  </form>
+  <form id="fForgot" class="aform" hidden>
+    <label>Phone number<input id="rPhone" type="tel" autocomplete="tel" required></label>
+    <button type="button" id="rAsk" class="ghost">Ask the administrator for a reset code</button>
+    <label>Reset code<input id="rCode" placeholder="Code sent to your WhatsApp" required></label>
+    <p class="empty">Administrators: enter your administrator code here.</p>
+    <label>New password (at least 6 characters)<input id="rPw" type="password" minlength="6" autocomplete="new-password" required></label>
+    <button class="btn">Set new password</button>
+    <button type="button" id="rBack" class="link">Back to sign in</button>
+  </form>
+  <form id="fUp" class="aform" hidden>
+    <label>Full name<input id="uName" autocomplete="name" maxlength="60" required></label>
+    <label>Phone number<input id="uPhone" type="tel" autocomplete="tel" placeholder="097 123 4567" required></label>
+    <label>Password (at least 6 characters)<input id="uPw" type="password" minlength="6" autocomplete="new-password" required></label>
+    <label>I want to<select id="uRole"><option value="customer">Order deliveries</option><option value="courier">Deliver orders</option><option value="admin">Administrator</option></select></label>
+    <label id="codeBox" hidden>Registration code<input id="uCode" placeholder="Code sent to your WhatsApp or email"></label>
+    <button type="button" id="reqBtn" class="ghost" hidden>I have no code. Ask the administrator.</button>
+    <button class="btn">Create account</button>
+  </form>
+  <p id="amsg" class="amsg" role="alert"></p>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const home = u => location.replace(u.role === 'admin' ? 'admin.html' : u.role === 'courier' ? 'courier.html' : 'index.html');
+function show(up) {
+  $('#fIn').hidden = up; $('#fUp').hidden = !up; $('#fForgot').hidden = true; $('#amsg').textContent = '';
+  $('#tIn').classList.toggle('on', !up); $('#tUp').classList.toggle('on', up);
+}
+$('#tIn').onclick = () => show(false); $('#tUp').onclick = () => show(true);
+$('#uRole').onchange = () => { $('#codeBox').hidden = $('#uRole').value === 'customer'; $('#reqBtn').hidden = $('#uRole').value !== 'courier'; };
+$('#reqBtn').onclick = async () => {
+  const r = await fetch('/api/courier-requests', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: $('#uName').value, phone: $('#uPhone').value})});
+  const j = await r.json(); $('#amsg').style.color = r.ok ? '#1FA76B' : '';
+  $('#amsg').textContent = r.ok ? 'Request sent. The administrator will send you a code on WhatsApp or email.' : j.error;
+};
+async function send(url, body) {
+  $('#amsg').style.color = '';
+  try {
+    const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    const j = await r.json();
+    if (!r.ok) { $('#amsg').textContent = j.error || 'Something went wrong.'; return; }
+    home(j);
+  } catch { $('#amsg').textContent = 'Cannot reach the server. Check your connection.'; }
+}
+$('#fIn').onsubmit = e => { e.preventDefault(); send('/api/login', {phone: $('#iPhone').value, password: $('#iPw').value}); };
+$('#fUp').onsubmit = e => { e.preventDefault(); send('/api/signup', {name: $('#uName').value, phone: $('#uPhone').value,
+  password: $('#uPw').value, role: $('#uRole').value, code: $('#uCode').value}); };
+$('#forgotBtn').onclick = () => { $('#fIn').hidden = true; $('#fForgot').hidden = false; $('#rPhone').value = $('#iPhone').value; $('#amsg').textContent = ''; };
+$('#rBack').onclick = () => show(false);
+const say = (ok, t) => { $('#amsg').style.color = ok ? '#1FA76B' : ''; $('#amsg').textContent = t; };
+async function post(url, body) {
+  try {
+    const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    return {ok: r.ok, ...(await r.json())};
+  } catch { return {ok: false, error: 'Cannot reach the server. Check your connection.'}; }
+}
+$('#rAsk').onclick = async () => {
+  const j = await post('/api/forgot', {phone: $('#rPhone').value});
+  say(j.ok, j.ok ? 'Request sent. If this number has an account, the administrator will send you a reset code on WhatsApp.' : j.error);
+};
+$('#fForgot').onsubmit = async e => {
+  e.preventDefault();
+  const j = await post('/api/reset', {phone: $('#rPhone').value, code: $('#rCode').value, password: $('#rPw').value});
+  if (!j.ok) return say(false, j.error);
+  const p = $('#rPhone').value; show(false); $('#iPhone').value = p; $('#rCode').value = $('#rPw').value = '';
+  say(true, 'Password changed. Sign in with your new password.');
+};
+fetch('/api/me').then(r => r.ok ? r.json() : null).then(m => { if (m) home(m); }).catch(() => {});
+</script>
+</body>
+</html>

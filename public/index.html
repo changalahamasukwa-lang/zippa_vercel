@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" class="gate" data-need="any">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zippa: delivery in minutes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/auth.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#">zippa</a>
+  <nav><a href="#shop">Shop</a><a href="#how">How it works</a><a href="#courier">Deliver with Zippa</a></nav>
+  <button id="cartBtn" class="cartbtn" aria-label="Open cart">Cart <b id="cartCount">0</b></button>
+</header>
+<div id="pauseBanner" class="pause" hidden></div>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Anything you need, at your door in minutes.</h1>
+      <p class="sub">Meals, groceries, medicine and parcels from shops near you. One flat delivery fee, paid by mobile money, card or cash.</p>
+      <form id="addr" class="addr">
+        <input id="addrIn" placeholder="Your delivery address" aria-label="Delivery address" required>
+        <button>Find shops</button>
+      </form>
+    </div>
+    <div class="track" aria-live="polite">
+      <div class="track-top"><span>Live order</span><strong id="eta">22 min</strong></div>
+      <div id="map" class="map" role="img" aria-label="Map of the courier's route"></div>
+      <ol id="steps" class="steps"></ol>
+      <div id="courierCard" class="ccard" hidden></div>
+      <button id="replay" class="ghost">Replay</button>
+    </div>
+  </div>
+</section>
+
+<section id="shop" class="wrap sec">
+  <div class="sec-head"><h2>Order from nearby</h2><p id="deliverTo">Pick a category and add items to your cart.</p></div>
+  <div id="chips" class="chips">
+    <button class="on" data-cat="all">All</button><button data-cat="food">Meals</button><button data-cat="groceries">Groceries</button><button data-cat="pharmacy">Pharmacy</button><button data-cat="parcels">Parcels</button>
+  </div>
+  <div id="grid" class="grid"></div>
+</section>
+
+<section id="how" class="wrap sec">
+  <h2>How it works</h2>
+  <ol class="how">
+    <li><b>1</b><div><h3>Choose what you want</h3><p>Browse shops and add items to your cart.</p></div></li>
+    <li><b>2</b><div><h3>A courier picks it up</h3><p>The nearest courier collects your order and heads your way.</p></div></li>
+    <li><b>3</b><div><h3>Follow it live</h3><p>Watch the courier on the map and pay when it arrives.</p></div></li>
+  </ol>
+</section>
+
+<section class="wrap sec">
+  <h2>Built for everyday errands</h2>
+  <dl class="feats">
+    <div><dt>Live tracking</dt><dd>See your courier's position and an updated arrival time.</dd></div>
+    <div><dt>Flat fee</dt><dd id="feeText">K25 per order, and free delivery over K300.</dd></div>
+    <div><dt>Mobile money, card or cash</dt><dd>Pay with MTN or Airtel Money, by card, or in cash at the door.</dd></div>
+    <div><dt>Send anything</dt><dd>Book a same-day parcel to a friend across town.</dd></div>
+  </dl>
+</section>
+
+<section class="wrap sec">
+  <h2>Delivery terms</h2>
+  <p class="terms-line">Most orders arrive within <b id="minsText">30</b> minutes.</p>
+  <p id="termsText" class="terms-text">We deliver within Lusaka. Please keep your phone on so the courier can reach you.</p>
+</section>
+
+<section id="courier" class="courier">
+  <div class="wrap">
+    <h2>Earn on your own schedule</h2>
+    <p>Deliver with your bike, scooter or car. Weekly payouts, no minimum hours.</p>
+    <a class="btn" href="courier.html">Open courier dashboard</a>
+  </div>
+</section>
+</main>
+
+<footer class="wrap foot"><span>zippa</span><span>Demo site. Orders are not real.</span></footer>
+
+<div id="scrim" class="scrim"></div>
+<aside id="drawer" class="drawer" aria-label="Cart">
+  <div class="d-head"><h2>Your cart</h2><button id="closeCart" aria-label="Close cart">Close</button></div>
+  <div id="lines" class="lines"></div>
+  <div class="totals"><div><span>Subtotal</span><span id="sub">K0.00</span></div><div><span>Delivery</span><span id="fee">K0.00</span></div><div class="grand"><span>Total</span><span id="tot">K0.00</span></div></div>
+  <div class="pay"><input id="cName" placeholder="Your name" aria-label="Your name"><input id="cPhone" type="tel" placeholder="Phone, e.g. 097 123 4567" aria-label="Phone number"><select id="cPay" aria-label="Payment method"><option>Mobile money</option><option>Cash on delivery</option><option>Card</option></select></div>
+  <button id="checkout" class="btn full">Place order</button>
+</aside>
+<div id="toast" class="toast" role="status"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
